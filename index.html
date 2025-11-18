@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Encryption Project</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Inter", sans-serif; }
+
+    body {
+        background: linear-gradient(140deg, #2a0a4f, #7118a1, #ff4fb3);
+        background-size: 300% 300%;
+        animation: bgMove 12s ease infinite;
+        min-height: 100vh;
+        color: white;
+    }
+
+    @keyframes bgMove {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* NAVBAR */
+    .navbar {
+        width: 100%;
+        padding: 18px 40px;
+        background: rgba(0,0,0,0.35);
+        backdrop-filter: blur(10px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 0 15px rgba(255,255,255,0.1);
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 100;
+    }
+
+    .navbar h1 { font-size: 22px; font-weight: 600; color: #ffe4ff; }
+
+    .nav-buttons button {
+        margin-left: 20px;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        background: rgba(255,255,255,0.25);
+        color: white;
+        transition: 0.3s;
+    }
+    .nav-buttons button:hover { background: rgba(255,255,255,0.45); }
+
+    /* PAGE CONTENT */
+    .page {
+        display: none;
+        padding-top: 120px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .card {
+        width: 460px;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 30px;
+        border-radius: 22px;
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 25px rgba(255, 90, 200, 0.5);
+        animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    label { margin-top: 12px; display: block; }
+
+    textarea, input {
+        width: 100%;
+        padding: 12px;
+        background: rgba(255,255,255,0.18);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 12px;
+        margin-top: 8px;
+        font-size: 16px;
+        color: white;
+        outline: none;
+        resize: none;
+    }
+
+    textarea { height: 80px; }
+
+    .btn {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        color: white;
+        margin-top: 18px;
+        transition: 0.3s;
+    }
+
+    .encrypt {
+        background: linear-gradient(135deg, #da30ff, #8f1de2);
+    }
+    .decrypt {
+        background: linear-gradient(135deg, #ff4f8b, #d91652);
+    }
+
+    .result-box {
+        margin-top: 14px;
+        padding: 12px;
+        background: rgba(0,0,0,0.3);
+        border-radius: 12px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <h1>Encryption Tool</h1>
+    <div class="nav-buttons">
+        <button onclick="showPage('home')">Home</button>
+        <button onclick="showPage('enc_check')">Encryption Check</button>
+        <button onclick="showPage('dec_check')">Decryption Check</button>
+    </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page" id="home">
+    <div class="card">
+        <h2 style="text-align:center;">🔐 Encrypt & Decrypt</h2>
+
+        <label>Plain Text</label>
+        <textarea id="plain"></textarea>
+
+        <label>Shift Number (Positive Only)</label>
+        <input type="number" id="shift" min="0">
+
+        <button class="btn encrypt" onclick="doEncrypt()">Encrypt</button>
+
+        <label>Encrypted Output</label>
+        <textarea id="cipher" readonly></textarea>
+
+        <button class="btn decrypt" onclick="doDecrypt()">Decrypt</button>
+
+        <label>Decrypted Output</label>
+        <textarea id="result" readonly></textarea>
+    </div>
+</div>
+
+<!-- ENCRYPTION CHECK PAGE -->
+<div class="page" id="enc_check">
+    <div class="card">
+        <h2 style="text-align:center;">🧪 Encryption Check</h2>
+
+        <label>Plain Text</label>
+        <textarea id="chk_plain"></textarea>
+
+        <label>Shift Number</label>
+        <input type="number" id="chk_shift" min="0">
+
+        <label>Encrypted Text</label>
+        <textarea id="chk_cipher"></textarea>
+
+        <button class="btn encrypt" onclick="checkEncryption()">Check Encryption</button>
+
+        <div id="enc_result" class="result-box"></div>
+    </div>
+</div>
+
+<!-- DECRYPTION CHECK PAGE -->
+<div class="page" id="dec_check">
+    <div class="card">
+        <h2 style="text-align:center;">🧪 Decryption Check</h2>
+
+        <label>Cipher Text</label>
+        <textarea id="dec_cipher"></textarea>
+
+        <label>Shift Number</label>
+        <input type="number" id="dec_shift" min="0">
+
+        <label>Plain Text</label>
+        <textarea id="dec_plain"></textarea>
+
+        <button class="btn decrypt" onclick="checkDecryption()">Check Decryption</button>
+
+        <div id="dec_result" class="result-box"></div>
+    </div>
+</div>
+
+<script>
+function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.style.display = "none");
+    document.getElementById(page).style.display = "flex";
+}
+showPage("home"); 
+
+function caesar(text, shift) {
+    let output = "";
+    for (let char of text) {
+        if (/[A-Za-z]/.test(char)) {
+            let base = char === char.toUpperCase() ? 65 : 97;
+            output += String.fromCharCode((char.charCodeAt(0) - base + shift + 26) % 26 + base);
+        } else {
+            output += char;
+        }
+    }
+    return output;
+}
+
+/* HOME PAGE FUNCTIONS */
+function doEncrypt() {
+    let text = document.getElementById("plain").value;
+    let shift = parseInt(document.getElementById("shift").value);
+    if (shift < 0) { alert("Shift cannot be negative!"); return; }
+    document.getElementById("cipher").value = caesar(text, shift);
+}
+
+function doDecrypt() {
+    let text = document.getElementById("cipher").value;
+    let shift = parseInt(document.getElementById("shift").value);
+    if (shift < 0) { alert("Shift cannot be negative!"); return; }
+    document.getElementById("result").value = caesar(text, -shift);
+}
+
+/* ENCRYPTION CHECK FUNCTION */
+function checkEncryption() {
+    let plain = document.getElementById("chk_plain").value;
+    let shift = parseInt(document.getElementById("chk_shift").value);
+    let cipher = document.getElementById("chk_cipher").value;
+
+    if (shift < 0) { alert("Shift cannot be negative!"); return; }
+
+    let expected = caesar(plain, shift);
+
+    document.getElementById("enc_result").style.color =
+        expected === cipher ? "#00ff73" : "#ff4f60";
+
+    document.getElementById("enc_result").innerText =
+        expected === cipher ? "✔ Encryption Success" : "✖ ERROR: Encryption Incorrect";
+}
+
+/* DECRYPTION CHECK FUNCTION */
+function checkDecryption() {
+    let cipher = document.getElementById("dec_cipher").value;
+    let shift = parseInt(document.getElementById("dec_shift").value);
+    let plain = document.getElementById("dec_plain").value;
+
+    if (shift < 0) { alert("Shift cannot be negative!"); return; }
+
+    let expected = caesar(cipher, -shift);
+
+    document.getElementById("dec_result").style.color =
+        expected === plain ? "#00ff73" : "#ff4f60";
+
+    document.getElementById("dec_result").innerText =
+        expected === plain ? "✔ Decryption Successful" : "✖ ERROR: Decryption Incorrect";
+}
+</script>
+
+</body>
+</html>
